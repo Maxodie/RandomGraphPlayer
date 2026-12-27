@@ -72,7 +72,6 @@ typedef struct RGP_EditorScene_s
     ILDA_vector3f currentPointItColor;
 
     pthread_mutex_t graphMtx;
-    pthread_mutex_t generationMtx;
     RGP_GraphPlayerData_t** currentPlayers;
 } RGP_EditorScene_t;
 
