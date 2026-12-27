@@ -103,12 +103,11 @@ RGP_GraphArc_t* RGP_GraphGetArcFromAToB(const RGP_EditorScene_t* scene, RGP_Grap
     RGP_GraphPoint_t* pointA = RGP_GraphGetPointByID(scene, a);
     RGP_GraphPoint_t* pointB = RGP_GraphGetPointByID(scene, a);
 
-    for(int32_t i = 0; i < pointA->nextCount; ++i)
+    for(int32_t i = 0; i < scene->arcCount; ++i)
     {
-        RGP_GraphArc_t* arc = RGP_GraphGetArcByID(scene, pointA->nexts[i]);
-        if(arc->end == b)
+        if(scene->arcs[i].start == a && scene->arcs[i].end == b)
         {
-            return arc;
+            return &scene->arcs[i];
         }
     }
 
@@ -563,4 +562,7 @@ void RGP_GraphDestroy(RGP_EditorScene_t* scene)
 
     RGP_ListDelete(scene->arcs);
     RGP_ListDelete(scene->graphPoints);
+
+    s_maxPointID = 0;
+    s_maxArcID = 0;
 }

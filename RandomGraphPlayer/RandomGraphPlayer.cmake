@@ -50,6 +50,8 @@ add_executable(RandomGraphPlayer
     RandomGraphPlayer/src/Editor/Modelisations/BellmanFord.c
     RandomGraphPlayer/src/Editor/Modelisations/Dijkstra.h
     RandomGraphPlayer/src/Editor/Modelisations/Dijkstra.c
+    RandomGraphPlayer/src/Editor/Modelisations/FloydWarshall.h
+    RandomGraphPlayer/src/Editor/Modelisations/FloydWarshall.c
 
     RandomGraphPlayer/src/GUILayer/GUILayer.h
     RandomGraphPlayer/src/GUILayer/GUILayer.c

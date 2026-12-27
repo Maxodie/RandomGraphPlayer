@@ -10,6 +10,7 @@
 #include "Editor/Modelisations/BasicBFS.h"
 #include "Editor/Modelisations/BellmanFord.h"
 #include "Editor/Modelisations/Dijkstra.h"
+#include "Editor/Modelisations/FloydWarshall.h"
 
 RGP_EditorFieldAnimPanel_t playerInfoAnimMenu;
 
@@ -154,6 +155,14 @@ void RGP_EditorUpdateGUI(RGP_EditorScene_t* scene)
                 RGP_GraphPlayerInfo_t info;
                 RGP_EditorGUIInitPlayerInfo(scene, &info, "Dijk");
                 RGP_GraphPlayerStartDijkstra(scene, &info);
+            }
+
+            RGP_EditorGUIFieldRowCenteredPushWidget(ctx, &rowField);
+            if (nk_button_label(ctx, "Floyd-Warshall"))
+            {
+                RGP_GraphPlayerInfo_t info;
+                RGP_EditorGUIInitPlayerInfo(scene, &info, "FW");
+                RGP_GraphPlayerStartFloydWarshall(scene, &info);
             }
 
             if(scene->graphPoints == NULL)
