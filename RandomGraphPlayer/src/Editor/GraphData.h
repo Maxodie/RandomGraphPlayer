@@ -4,11 +4,19 @@
 typedef struct RGP_GraphPointMark_s RGP_GraphPointMark_t;
 typedef struct RGP_GraphArc_s RGP_GraphArc_t;
 typedef struct RGP_GraphPoint_s RGP_GraphPoint_t;
-#define RGP_GRAPH_POINT_VALUE_SIZE (4)
+#define RGP_GRAPH_POINT_VALUE_SIZE (5)
 typedef int32_t RGP_GraphPointID_t;
 typedef int32_t RGP_GraphArcID_t;
+typedef enum RGP_GraphType_e RGP_GraphType_t;
 
 #define RGP_GRAPH_INVALID_ID (-1)
+
+enum RGP_GraphType_e
+{
+    RGP_GRAPH_TYPE_BASIC,
+    RGP_GRAPH_TYPE_FLOW,
+    RGP_GRAPH_TYPE_LEN
+};
 
 struct RGP_GraphPointMark_s
 {
@@ -46,14 +54,17 @@ typedef struct RGP_EditorScene_s
     int32_t pointCount;
     int32_t arcCount;
 
+    float arcProb;
+    int32_t requestedPointCount;
+    RGP_GraphType_t graphType;
+    float playerUpdateDelay;
+
     RGP_2DCamera_t cam;
     size_t drawCallStatAmount;
     ILDA_vector2d lastMouseDelta;
     Bool isRunning;
     Bool mouseBtn[2];
     const char padding[1];
-    float arcProb;
-    float playerUpdateDelay;
 
     ILDA_vector3f defaultArcColor;
     ILDA_vector3f markedArcColor;
@@ -61,10 +72,12 @@ typedef struct RGP_EditorScene_s
     ILDA_vector3f currentPointItColor;
 
     pthread_mutex_t graphMtx;
+    pthread_mutex_t generationMtx;
     RGP_GraphPlayerData_t** currentPlayers;
 } RGP_EditorScene_t;
 
-void RGP_GraphProcessGeneration(RGP_EditorScene_t* scene);
+void RGP_GraphProcessBasicGeneration(RGP_EditorScene_t* scene);
+void RGP_GraphProcessFlowGeneration(RGP_EditorScene_t* scene);
 void RGP_GraphProcessDestruction(RGP_EditorScene_t* scene);
 
 void RGP_GraphResetPlayers(RGP_EditorScene_t* scene);
@@ -87,5 +100,6 @@ void RGP_GraphPointMarkPoint(RGP_GraphPointMark_t* marks, RGP_GraphPointID_t id)
 
 float RGP_GraphGetAppDeltaTime(RGP_EditorScene_t* scene);
 
-void RGP_GraphGenerate(RGP_EditorScene_t* scene, uint32_t pointAmount, const ILDA_vector3f* arcColor, const ILDA_vector3f* pointColor, Bool canHaveCircuit, Bool isWeigthed, float arcProb);
+void RGP_GraphGenerateBasic(RGP_EditorScene_t* scene, uint32_t pointAmount, const ILDA_vector3f* arcColor, const ILDA_vector3f* pointColor, Bool canHaveCircuit, Bool isWeigthed, float arcProb, int32_t maxValue);
+void RGP_GraphGenerateFlow(RGP_EditorScene_t* scene, uint32_t pointAmount, const ILDA_vector3f* arcColor, const ILDA_vector3f* pointColor, Bool canHaveCircuit, Bool isWeigthed, float arcProb, int32_t maxValue);
 void RGP_GraphDestroy(RGP_EditorScene_t* scene);

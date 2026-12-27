@@ -15,6 +15,8 @@ void RGP_EditorInit(RGP_EditorScene_t* scene)
     scene->mouseBtn[0] = 0;
     scene->mouseBtn[1] = 0;
     scene->arcProb = 0.5f;
+    scene->graphType = RGP_GRAPH_TYPE_BASIC;
+    scene->requestedPointCount = 15;
     scene->playerUpdateDelay = 1.0f;
     scene->defaultArcColor = (ILDA_vector3f){ .x = .7f, .y = 0.3f, .z = 0.3f };
     scene->markedArcColor = (ILDA_vector3f){ .x = 0.14f, .y = 0.58f, .z = 0.79f };
@@ -176,7 +178,24 @@ void RGP_EditorUpdate(RGP_EditorScene_t* scene)
         ILDA_vector3f finalEnd = end->position;
         ILDA_vector3f_add(&finalEnd, &locationOffset);
 
-        RGP_StringFormat(text, sizeof(text), "%d", scene->arcs[i].valueA);
+        switch (scene->graphType)
+        {
+            case RGP_GRAPH_TYPE_BASIC:
+            {
+                RGP_StringFormat(text, sizeof(text), "%d", scene->arcs[i].valueA);
+                break;
+            }
+            case RGP_GRAPH_TYPE_FLOW:
+            {
+                RGP_StringFormat(text, sizeof(text), "%d[%d]", scene->arcs[i].valueA, scene->arcs[i].valueB);
+                break;
+            }
+            default:
+            {
+                RGP_StringFormat(text, sizeof(text), "ERR");
+                break;
+            }
+        }
 
         ILDA_vector3f weightPoint = ILDA_vector3f_lerp(&finalStart, &finalEnd, textPositionAlongLine);
         RGP_PointData_t data =

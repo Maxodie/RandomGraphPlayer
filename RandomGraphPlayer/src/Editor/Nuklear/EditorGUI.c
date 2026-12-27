@@ -45,27 +45,58 @@ void RGP_EditorUpdateGUI(RGP_EditorScene_t* scene)
     {
         /* fixed widget pixel width */
 
-        RGP_EditorGUIFieldRowCenteredStart(ctx, &mainRowField, 1, 150, 5);
+        RGP_EditorGUIFieldRowCenteredStart(ctx, &mainRowField, 1, 180, 5);
         RGP_EditorGUIFieldRowCenteredPushWidget(ctx, &mainRowField);
         if(nk_group_begin(ctx, "Generate Graph", NK_WINDOW_TITLE | NK_WINDOW_NO_SCROLLBAR))
         {
-            RGP_EditorGUIFieldSlider(ctx, "Arc Prob : ", 110, 0.1f, &scene->arcProb, 1.0f, 0.1f);
+            RGP_EditorGUIFieldSliderF(ctx, "Arc Prob : ", 110, 0.1f, &scene->arcProb, 1.0f, 0.1f);
+            RGP_EditorGUIFieldSliderI(ctx, "Points : ", 110, 3, &scene->requestedPointCount, 15, 1);
 
-            RGP_EditorGUIFieldRowCenteredStart(ctx, &rowField, 1, 30, 36);
-
-            RGP_EditorGUIFieldRowCenteredPushWidget(ctx, &rowField);
-            if (nk_button_label(ctx, "Generate Graph"))
+            if(RGP_EditorGUIFieldBtnComboStart(ctx, "Graph Generation", defaultWidth))
             {
-                RGP_ApplicationTask_t task =
+                for(int32_t i = 0; i < RGP_GRAPH_TYPE_LEN; ++i)
                 {
-                    .data = scene,
-                    .callback = (RGP_RoutineFunc_t)RGP_GraphProcessGeneration,
-                    .needsThread = 1,
-                };
-                RGP_AppAddTask(scene->app, &task);
-            }
+                    switch (i)
+                    {
+                        case RGP_GRAPH_TYPE_BASIC:
+                        {
+                            if (nk_button_label(ctx, "Basic Graph"))
+                            {
+                                RGP_ApplicationTask_t task =
+                                {
+                                    .data = scene,
+                                    .callback = (RGP_RoutineFunc_t)RGP_GraphProcessBasicGeneration,
+                                    .needsThread = 1,
+                                };
+                                RGP_AppAddTask(scene->app, &task);
+                                RGP_EditorGUIFieldBtnComboClose(ctx);
+                            }
+                            break;
+                        }
+                        case RGP_GRAPH_TYPE_FLOW:
+                        {
+                            if (nk_button_label(ctx, "Flow Graph"))
+                            {
+                                RGP_ApplicationTask_t task =
+                                {
+                                    .data = scene,
+                                    .callback = (RGP_RoutineFunc_t)RGP_GraphProcessFlowGeneration,
+                                    .needsThread = 1,
+                                };
+                                RGP_AppAddTask(scene->app, &task);
+                                RGP_EditorGUIFieldBtnComboClose(ctx);
+                            }
+                            break;
+                        }
+                        default :
+                        {
+                            break;
+                        }
+                    }
+                }
 
-            RGP_EditorGUIFieldRowEnd(ctx);
+                RGP_EditorGUIFieldBtnComboEnd(ctx);
+            }
 
             if(scene->graphPoints == NULL)
             {
@@ -107,7 +138,7 @@ void RGP_EditorUpdateGUI(RGP_EditorScene_t* scene)
 
             const static float slowestUpdateDelay = 2.0f;
             float speed = slowestUpdateDelay - scene->playerUpdateDelay;
-            RGP_EditorGUIFieldSlider(ctx, "Speed : ", 110, 0.1f, &speed, 2.0f, 0.1f);
+            RGP_EditorGUIFieldSliderF(ctx, "Speed : ", 110, 0.1f, &speed, 2.0f, 0.1f);
             scene->playerUpdateDelay = slowestUpdateDelay - speed;
 
             int32_t count = RGP_ListGetCount(scene->currentPlayers);
@@ -122,8 +153,13 @@ void RGP_EditorUpdateGUI(RGP_EditorScene_t* scene)
 
         RGP_EditorGUIFieldRowCenteredStart(ctx, &mainRowField, 1, 150, 5);
         RGP_EditorGUIFieldRowCenteredPushWidget(ctx, &mainRowField);
-        if(nk_group_begin(ctx, "Player Algorithms", NK_WINDOW_TITLE | NK_WINDOW_NO_SCROLLBAR))
+        if(nk_group_begin(ctx, "Algorithms", NK_WINDOW_TITLE | NK_WINDOW_NO_SCROLLBAR))
         {
+            RGP_EditorGUIFieldRowCenteredStart(ctx, &rowField, 1, 5, 10);
+            RGP_EditorGUIFieldRowCenteredPushWidget(ctx, &rowField);
+            nk_spacer(ctx);
+            RGP_EditorGUIFieldRowEnd(ctx);
+
             RGP_EditorGUIFieldRowCenteredStart(ctx, &rowField, 2, 30, 10);
             RGP_EditorGUIFieldRowCenteredPushWidget(ctx, &rowField);
             if (nk_button_label(ctx, "DFS"))
@@ -156,7 +192,9 @@ void RGP_EditorUpdateGUI(RGP_EditorScene_t* scene)
                 RGP_EditorGUIInitPlayerInfo(scene, &info, "Dijk");
                 RGP_GraphPlayerStartDijkstra(scene, &info);
             }
+            RGP_EditorGUIFieldRowEnd(ctx);
 
+            RGP_EditorGUIFieldRowCenteredStart(ctx, &rowField, 1, 30, 36);
             RGP_EditorGUIFieldRowCenteredPushWidget(ctx, &rowField);
             if (nk_button_label(ctx, "Floyd-Warshall"))
             {
@@ -218,7 +256,7 @@ void RGP_EditorUpdateGUI(RGP_EditorScene_t* scene)
     RGP_EditorGUIFieldAnimPanelStart(ctx, &playerInfoAnimMenu, playerInfoMenuHeight, 3 * playerInfoMenuHeight);
     RGP_EditorGUIFieldAnimPanelPushCtx(ctx, scene, &playerInfoAnimMenu, count > 0);
 
-    if (nk_begin(ctx, "Active Players Info",
+    if (nk_begin(ctx, "Active Algorithm Info",
                 nk_rect(ctxWindow->width - playerInfoMenuWidth - s->window.border / 2.f, s->window.border / 2.f,
                     playerInfoMenuWidth, playerInfoAnimMenu.height),
                 NK_WINDOW_BORDER | NK_WINDOW_TITLE | NK_WINDOW_NO_SCROLLBAR))
@@ -231,7 +269,7 @@ void RGP_EditorUpdateGUI(RGP_EditorScene_t* scene)
 
             RGP_EditorGUIFieldRowCenteredPushWidget(ctx, &rowField);
 
-            if(nk_group_begin(ctx, "Player lists", NK_WINDOW_BORDER | NK_WINDOW_SCROLL_AUTO_HIDE))
+            if(nk_group_begin(ctx, "Algorithm lists", NK_WINDOW_BORDER | NK_WINDOW_SCROLL_AUTO_HIDE))
             {
                 RGP_EditorFieldCenteredRow_t listRow;
                 RGP_EditorGUIFieldRowCenteredStart(ctx, &listRow, 1, 15, 10);

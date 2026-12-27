@@ -22,12 +22,16 @@ typedef struct RGP_EditorFieldAnimPanel_s
 void RGP_EditorGUIFieldPushDefaultStyle(struct nk_context* ctx);
 void RGP_EditorGUIFieldPopDefaultStyle(struct nk_context* ctx);
 
-void RGP_EditorGUIFieldSlider(struct nk_context* ctx, const char* title, float rowWidth, float min, float* value, float max, float step);
+void RGP_EditorGUIFieldSliderF(struct nk_context* ctx, const char* title, float rowWidth, float min, float* value, float max, float step);
+void RGP_EditorGUIFieldSliderI(struct nk_context* ctx, const char* title, float rowWidth, int32_t min, int32_t* value, int32_t max, int32_t step);
 
 void RGP_EditorGUIFieldFloatInput(struct nk_context* ctx, const char* title, float width, float min, float* value, float max);
 void RGP_EditorGUIFieldVec2Input(struct nk_context* ctx, const char* titleX, const char* titleY, float width, float min, float* x, float* y, float max);
 
 void RGP_EditorGUIFieldColorInput(struct nk_context* ctx, const char* title, ILDA_vector3f* color, float width);
+Bool RGP_EditorGUIFieldBtnComboStart(struct nk_context* ctx, const char* title, float width);
+void RGP_EditorGUIFieldBtnComboClose(struct nk_context* ctx);
+void RGP_EditorGUIFieldBtnComboEnd(struct nk_context* ctx);
 
 void RGP_EditorGUIFieldRowCenteredStart(struct nk_context* ctx, RGP_EditorFieldCenteredRow_t* outField, int32_t rowAmount, float height, float spaceWidth);
 void RGP_EditorGUIFieldRowCenteredPushWidget(struct nk_context* ctx, RGP_EditorFieldCenteredRow_t* field);

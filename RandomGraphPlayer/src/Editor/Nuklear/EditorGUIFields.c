@@ -5,67 +5,89 @@ void RGP_EditorGUIFieldPushDefaultStyle(struct nk_context* ctx)
 {
     struct nk_style* s = &ctx->style;
 
+    s->scrollh.padding = nk_vec2(0.0f, 0.0f);
+
     s->window.border = 4.f;
     s->window.group_padding = nk_vec2(0.0f, 5.0f);
-    s->scrollh.padding = nk_vec2(0.0f, 0.0f);
-    // s->window.group_border = 0;
     s->window.padding = nk_vec2(0.0f, 5.0f);
+    s->window.background = nk_rgba(193, 193, 193, 255);
+    s->window.border_color = nk_rgba(165, 159, 128, 255);
+    s->window.header.label_active = nk_rgba(15, 15, 15, 255);
+    s->window.header.label_normal = nk_rgba(15, 15, 15, 255);
+    s->window.header.label_hover = nk_rgba(15, 15, 15, 255);
 
-    // s->slider.padding = nk_vec2(10.f, 0.f);
+    s->text.color = nk_rgba(15, 15, 15, 255);
 
-    nk_style_push_color(ctx, &s->window.background, nk_rgba(193, 193, 193, 255));
-    nk_style_push_color(ctx, &s->window.border_color, nk_rgba(165, 159, 128, 255));
-    nk_style_push_color(ctx, &s->window.header.label_active, nk_rgba(15, 15, 15, 255));
-    nk_style_push_color(ctx, &s->window.header.label_normal, nk_rgba(15, 15, 15, 255));
-    nk_style_push_color(ctx, &s->window.header.label_hover, nk_rgba(15, 15, 15, 255));
+    s->button.border_color = nk_rgba(91, 91, 91, 255);
+    s->button.text_normal = nk_rgba(15, 15, 15, 255);
+    s->button.text_hover = nk_rgba(15, 15, 15, 255);
+    s->button.text_active = nk_rgba(15, 15, 15, 255);
 
-    nk_style_push_color(ctx, &s->text.color, nk_rgba(15, 15, 15, 255));
+    s->window.fixed_background = nk_style_item_color(nk_rgba(193, 193, 193, 255));
+    s->window.header.active = nk_style_item_color(nk_rgba(130, 124, 104, 255));
+    s->window.header.normal = nk_style_item_color(nk_rgba(130, 124, 104, 255));
+    s->window.header.hover = nk_style_item_color(nk_rgba(130, 124, 104, 255));
 
-    nk_style_push_color(ctx, &s->button.border_color, nk_rgba(91, 91, 91, 255));
-    nk_style_push_color(ctx, &s->button.text_normal, nk_rgba(15, 15, 15, 255));
-    nk_style_push_color(ctx, &s->button.text_hover, nk_rgba(15, 15, 15, 255));
-    nk_style_push_color(ctx, &s->button.text_active, nk_rgba(15, 15, 15, 255));
+    s->button.normal = nk_style_item_color(nk_rgba(173, 173, 173, 255));
+    s->button.hover = nk_style_item_color(nk_rgba(218, 218, 218, 255));
+    s->button.active = nk_style_item_color(nk_rgba(133, 164, 195, 255));
 
-    nk_style_push_style_item(ctx, &s->window.fixed_background, nk_style_item_color(nk_rgba(193, 193, 193, 255)));
-    nk_style_push_style_item(ctx, &s->window.header.active, nk_style_item_color(nk_rgba(130, 124, 104, 255)));
-    nk_style_push_style_item(ctx, &s->window.header.normal, nk_style_item_color(nk_rgba(130, 124, 104, 255)));
-    nk_style_push_style_item(ctx, &s->window.header.hover, nk_style_item_color(nk_rgba(130, 124, 104, 255)));
+    s->combo.rounding = s->button.rounding;
+    s->combo.label_active = nk_rgba(15, 15, 15, 255);
+    s->combo.label_normal = nk_rgba(15, 15, 15, 255);
+    s->combo.label_hover = nk_rgba(15, 15, 15, 255);
 
-    nk_style_push_style_item(ctx, &s->button.normal, nk_style_item_color(nk_rgba(173, 173, 173, 255)));
-    nk_style_push_style_item(ctx, &s->button.hover, nk_style_item_color(nk_rgba(218, 218, 218, 255)));
-    nk_style_push_style_item(ctx, &s->button.active, nk_style_item_color(nk_rgba(133, 164, 195, 255)));
+    s->combo.normal = nk_style_item_color(nk_rgba(173, 173, 173, 255));
+    s->combo.hover = nk_style_item_color(nk_rgba(218, 218, 218, 255));
+    s->combo.active = nk_style_item_color(nk_rgba(133, 164, 195, 255));
 
-    nk_style_push_style_item(ctx, &s->combo.normal, nk_style_item_color(nk_rgba(173, 173, 173, 255)));
-    nk_style_push_style_item(ctx, &s->combo.hover, nk_style_item_color(nk_rgba(218, 218, 218, 255)));
-    nk_style_push_style_item(ctx, &s->combo.active, nk_style_item_color(nk_rgba(133, 164, 195, 255)));
+    s->property.rounding = s->button.rounding;
+    s->property.normal = nk_style_item_color(nk_rgba(173, 173, 173, 255));
+    s->property.hover = nk_style_item_color(nk_rgba(218, 218, 218, 255));
+    s->property.active = nk_style_item_color(nk_rgba(133, 164, 195, 255));
+    s->property.label_normal = nk_rgba(15, 15, 15, 255);
+    s->property.label_hover = nk_rgba(15, 15, 15, 255);
+    s->property.label_active = nk_rgba(15, 15, 15, 255);
+
+    s->property.inc_button.normal = nk_style_item_color(nk_rgba(173, 173, 173, 255));
+    s->property.inc_button.hover = nk_style_item_color(nk_rgba(218, 218, 218, 255));
+    s->property.inc_button.active = nk_style_item_color(nk_rgba(133, 164, 195, 255));
+    s->property.inc_button.text_normal = nk_rgba(15, 15, 15, 255);
+    s->property.inc_button.text_hover = nk_rgba(15, 15, 15, 255);
+    s->property.inc_button.text_active = nk_rgba(15, 15, 15, 255);
+
+    s->property.dec_button.normal = nk_style_item_color(nk_rgba(173, 173, 173, 255));
+    s->property.dec_button.hover = nk_style_item_color(nk_rgba(218, 218, 218, 255));
+    s->property.dec_button.active = nk_style_item_color(nk_rgba(133, 164, 195, 255));
+    s->property.dec_button.text_normal = nk_rgba(15, 15, 15, 255);
+    s->property.dec_button.text_hover = nk_rgba(15, 15, 15, 255);
+    s->property.dec_button.text_active = nk_rgba(15, 15, 15, 255);
+
+    s->property.edit.normal = nk_style_item_color(nk_rgba(173, 173, 173, 255));
+    s->property.edit.hover = nk_style_item_color(nk_rgba(218, 218, 218, 255));
+    s->property.edit.active = nk_style_item_color(nk_rgba(133, 164, 195, 255));
+    s->property.edit.text_normal = nk_rgba(15, 15, 15, 255);
+    s->property.edit.text_hover = nk_rgba(15, 15, 15, 255);
+    s->property.edit.text_active = nk_rgba(15, 15, 15, 255);
+    s->property.edit.text_normal = nk_rgba(15, 15, 15, 255);
+    s->property.edit.text_hover = nk_rgba(15, 15, 15, 255);
+    s->property.edit.text_active = nk_rgba(15, 15, 15, 255);
+
+    s->combo.button.normal = nk_style_item_color(nk_rgba(173, 173, 173, 255));
+    s->combo.button.hover = nk_style_item_color(nk_rgba(218, 218, 218, 255));
+    s->combo.button.active = nk_style_item_color(nk_rgba(133, 164, 195, 255));
+    s->combo.button.text_normal = nk_rgba(15, 15, 15, 255);
+    s->combo.button.text_hover = nk_rgba(15, 15, 15, 255);
+    s->combo.button.text_active = nk_rgba(15, 15, 15, 255);
 }
 
 void RGP_EditorGUIFieldPopDefaultStyle(struct nk_context* ctx)
 {
-    nk_style_pop_style_item(ctx);
-    nk_style_pop_style_item(ctx);
-    nk_style_pop_style_item(ctx);
-    nk_style_pop_style_item(ctx);
-    nk_style_pop_style_item(ctx);
-    nk_style_pop_style_item(ctx);
-    nk_style_pop_style_item(ctx);
-    nk_style_pop_style_item(ctx);
-    nk_style_pop_style_item(ctx);
-    nk_style_pop_style_item(ctx);
-
-    nk_style_pop_color(ctx);
-    nk_style_pop_color(ctx);
-    nk_style_pop_color(ctx);
-    nk_style_pop_color(ctx);
-    nk_style_pop_color(ctx);
-    nk_style_pop_color(ctx);
-    nk_style_pop_color(ctx);
-    nk_style_pop_color(ctx);
-    nk_style_pop_color(ctx);
-    nk_style_pop_color(ctx);
+    // nk_style_pop_style_item(ctx);
+    // nk_style_pop_color(ctx);
 }
 
-void RGP_EditorGUIFieldSlider(struct nk_context* ctx, const char* title, float rowWidth, float min, float* value, float max, float step)
+void RGP_EditorGUIFieldSliderF(struct nk_context* ctx, const char* title, float rowWidth, float min, float* value, float max, float step)
 {
     RGP_EditorFieldCenteredRow_t rowField;
     RGP_EditorGUIFieldRowCenteredStart(ctx, &rowField, 2, 30, 10);
@@ -78,6 +100,23 @@ void RGP_EditorGUIFieldSlider(struct nk_context* ctx, const char* title, float r
 
     RGP_EditorGUIFieldRowCenteredPushWidget(ctx, &rowField);
     nk_slider_float(ctx, min, value, max, step);
+
+    RGP_EditorGUIFieldRowEnd(ctx);
+}
+
+void RGP_EditorGUIFieldSliderI(struct nk_context* ctx, const char* title, float rowWidth, int32_t min, int32_t* value, int32_t max, int32_t step)
+{
+    RGP_EditorFieldCenteredRow_t rowField;
+    RGP_EditorGUIFieldRowCenteredStart(ctx, &rowField, 2, 30, 10);
+    RGP_EditorGUIFieldRowCenteredPushWidget(ctx, &rowField);
+
+    char arcProb[512];
+    RGP_StringFormat(arcProb, 512, "%s%d", title, *value);
+
+    nk_label(ctx, arcProb, NK_TEXT_LEFT);
+
+    RGP_EditorGUIFieldRowCenteredPushWidget(ctx, &rowField);
+    nk_slider_int(ctx, min, value, max, step);
 
     RGP_EditorGUIFieldRowEnd(ctx);
 }
@@ -128,6 +167,34 @@ void RGP_EditorGUIFieldColorInput(struct nk_context* ctx, const char* title, ILD
 
         nk_combo_end(ctx);
     }
+    RGP_EditorGUIFieldRowEnd(ctx);
+}
+
+Bool RGP_EditorGUIFieldBtnComboStart(struct nk_context* ctx, const char* title, float width)
+{
+    struct nk_style* s = &ctx->style;
+
+    RGP_EditorFieldCenteredRow_t rowField;
+    RGP_EditorGUIFieldRowCenteredStart(ctx, &rowField, 1, 30, 35);
+
+    RGP_EditorGUIFieldRowCenteredPushWidget(ctx, &rowField);
+    if (nk_combo_begin_label(ctx, title, nk_vec2(240, 120)))
+    {
+        nk_layout_row_dynamic(ctx, 30, 1);
+        return 1;
+    }
+
+    return 0;
+}
+
+void RGP_EditorGUIFieldBtnComboClose(struct nk_context* ctx)
+{
+    nk_combo_close(ctx);
+}
+
+void RGP_EditorGUIFieldBtnComboEnd(struct nk_context* ctx)
+{
+    nk_combo_end(ctx);
     RGP_EditorGUIFieldRowEnd(ctx);
 }
 
