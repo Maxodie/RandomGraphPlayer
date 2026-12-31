@@ -11,6 +11,13 @@ typedef enum RGP_GraphType_e RGP_GraphType_t;
 
 #define RGP_GRAPH_INVALID_ID (-1)
 
+#define RGP_GRAPH_PLAYER_DFS_NAME "DFS"
+#define RGP_GRAPH_PLAYER_BFS_NAME "BFS"
+#define RGP_GRAPH_PLAYER_BELLMANFORD_NAME "BF"
+#define RGP_GRAPH_PLAYER_DIJKSTRA_NAME "Dij"
+#define RGP_GRAPH_PLAYER_FLOYWARSHALL_NAME "FW"
+#define RGP_GRAPH_PLAYER_FORDFULKERSON_NAME "FF"
+
 enum RGP_GraphType_e
 {
     RGP_GRAPH_TYPE_BASIC,
@@ -40,10 +47,12 @@ struct RGP_GraphArc_s
     RGP_GraphPointID_t end;
     int32_t valueA;
     int32_t valueB;
+    int32_t valueC;
     ILDA_vector3f color;
     RGP_GraphArcID_t id;
     Bool isDirected;
     Bool isWeigthed;
+    Bool isOpen;
 };
 
 typedef struct RGP_EditorScene_s
@@ -68,6 +77,7 @@ typedef struct RGP_EditorScene_s
 
     ILDA_vector3f defaultArcColor;
     ILDA_vector3f markedArcColor;
+    ILDA_vector3f fillArcColor;
     ILDA_vector3f defaultPointColor;
     ILDA_vector3f currentPointItColor;
 
@@ -82,7 +92,7 @@ void RGP_GraphProcessDestruction(RGP_EditorScene_t* scene);
 void RGP_GraphResetPlayers(RGP_EditorScene_t* scene);
 void RGP_GraphResetColor(RGP_EditorScene_t* scene);
 
-void RGP_GraphFindShortestPath(RGP_EditorScene_t* scene, RGP_GraphPointID_t* shortestPred, RGP_GraphPointID_t* outList, RGP_GraphPointID_t target);
+void RGP_GraphFindPathByPred(RGP_EditorScene_t* scene, RGP_GraphPointID_t* pred, RGP_GraphPointID_t* outList, RGP_GraphPointID_t target);
 
 RGP_GraphArc_t* RGP_GraphGetArcFromAToB(const RGP_EditorScene_t* scene, RGP_GraphPointID_t a, RGP_GraphPointID_t b);
 RGP_GraphPoint_t* RGP_GraphGetPointByID(const RGP_EditorScene_t* scene, RGP_GraphPointID_t id);

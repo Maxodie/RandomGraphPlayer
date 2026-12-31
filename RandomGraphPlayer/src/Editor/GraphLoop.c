@@ -20,6 +20,7 @@ void RGP_EditorInit(RGP_EditorScene_t* scene)
     scene->playerUpdateDelay = 1.0f;
     scene->defaultArcColor = (ILDA_vector3f){ .x = .7f, .y = 0.3f, .z = 0.3f };
     scene->markedArcColor = (ILDA_vector3f){ .x = 0.14f, .y = 0.58f, .z = 0.79f };
+    scene->fillArcColor = (ILDA_vector3f){ .x = 0.0f, .y = 1.0f, .z = 0.0f };
     scene->defaultPointColor = (ILDA_vector3f){ .x = 0.3f, .y = 0.3f, .z = 1.f };
     scene->currentPointItColor = (ILDA_vector3f){ .x = 0.63f, .y = 0.14, .z = 0.79f };
     scene->currentPlayers = RGP_ListInit(2, *scene->currentPlayers);
@@ -119,7 +120,27 @@ void RGP_EditorUpdate(RGP_EditorScene_t* scene)
             .position2 = &finalEnd,
             .width = lineWidth
         };
+
         RGP_RendererDrawLine(&app->rdrD, &data, &arc->color, arc->isDirected);
+
+        switch (scene->graphType)
+        {
+            case RGP_GRAPH_TYPE_BASIC:
+            {
+                break;
+            }
+            case RGP_GRAPH_TYPE_FLOW:
+            {
+                ILDA_vector3f valueEndPos = ILDA_vector3f_lerp(&finalStart, &finalEnd, arc->valueA / (float)arc->valueB);
+                data.position2 = &valueEndPos;
+                RGP_RendererDrawLine(&app->rdrD, &data, &scene->fillArcColor, 0);
+                break;
+            }
+            default:
+            {
+                break;
+            }
+        }
 
         if(arc->isWeigthed)
         {
@@ -178,6 +199,14 @@ void RGP_EditorUpdate(RGP_EditorScene_t* scene)
         ILDA_vector3f finalEnd = end->position;
         ILDA_vector3f_add(&finalEnd, &locationOffset);
 
+        ILDA_vector3f weightPoint = ILDA_vector3f_lerp(&finalStart, &finalEnd, textPositionAlongLine);
+        RGP_PointData_t data =
+        {
+            .position = &weightPoint,
+            .size = pointWidth / 1.5f
+        };
+
+        static float arcTextSize = textSize;
         switch (scene->graphType)
         {
             case RGP_GRAPH_TYPE_BASIC:
@@ -187,7 +216,14 @@ void RGP_EditorUpdate(RGP_EditorScene_t* scene)
             }
             case RGP_GRAPH_TYPE_FLOW:
             {
-                RGP_StringFormat(text, sizeof(text), "%d[%d]", scene->arcs[i].valueA, scene->arcs[i].valueB);
+                arcTextSize = textSize / 1.5f;
+                const static float lineOffset = 0.05f;
+                RGP_StringFormat(text, sizeof(text), "%d", scene->arcs[i].valueA);
+                data.position->y += + lineOffset;
+                RGP_RendererDrawPointCenteredText(&app->rdrD, NULL, &data, &textColor, text, arcTextSize);
+
+                data.position->y -= + lineOffset;
+                RGP_StringFormat(text, sizeof(text), "[%d](%d)", scene->arcs[i].valueB, scene->arcs[i].valueC);
                 break;
             }
             default:
@@ -197,13 +233,7 @@ void RGP_EditorUpdate(RGP_EditorScene_t* scene)
             }
         }
 
-        ILDA_vector3f weightPoint = ILDA_vector3f_lerp(&finalStart, &finalEnd, textPositionAlongLine);
-        RGP_PointData_t data =
-        {
-            .position = &weightPoint,
-            .size = pointWidth / 1.5f
-        };
-        RGP_RendererDrawPointCenteredText(&app->rdrD, NULL, &data, &textColor, text, textSize);
+        RGP_RendererDrawPointCenteredText(&app->rdrD, NULL, &data, &textColor, text, arcTextSize);
     }
 
     for(RGP_GraphPointID_t i = 0; i < scene->pointCount; ++i)

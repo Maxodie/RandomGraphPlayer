@@ -4,6 +4,7 @@
 #include "Window/Window.h"
 #include "Renderer/Vertex.h"
 #define RGP_DEFAULT_TEXT_SIZE 64
+#define RGP_DEFAULT_TEXT_SIZE_X_OFFSET 6
 
 #include <glad/glad.h>
 
@@ -401,6 +402,7 @@ void RGP_RendererDrawText(RGP_RendererData_t* rdrD, const RGP_Font_t* font, cons
     glActiveTexture(GL_TEXTURE0);
 
     float x = position->x;
+    float y = 0;
     ILDA_vector3f quadPos[g_quadVertexAmount];
     memset(quadPos, 0, sizeof(quadPos));
 
@@ -410,7 +412,13 @@ void RGP_RendererDrawText(RGP_RendererData_t* rdrD, const RGP_Font_t* font, cons
         RGP_FontGetCharacter(&ch, rdrD->defaultFont, text[c]);
 
         float xPos = x + ch->bearing.x * size;
-        float yPos = position->y - (ch->size.y - ch->bearing.y) * size;
+        float yPos = position->y - (ch->size.y - ch->bearing.y - y) * size;
+        // if(text[c] == '\n')
+        // {
+        //     y -= (ch->size.y + ch->bearing.y) - 20;
+        //     x = position->x;
+        //     continue;
+        // }
 
         float w = ch->size.x * size;
         float h = ch->size.y * size;
@@ -448,7 +456,7 @@ void RGP_RendererDrawText(RGP_RendererData_t* rdrD, const RGP_Font_t* font, cons
 
         glBindTexture(GL_TEXTURE_2D, ch->texID);
         RGP_RendererDrawCall(rdrD);
-        x += (ch->advance >> 6) * size;
+        x += (ch->advance >> RGP_DEFAULT_TEXT_SIZE_X_OFFSET) * size;
     }
 
     glBindTexture(GL_TEXTURE_2D, 0);

@@ -130,7 +130,7 @@ static void RGP_GraphPlayerBellmanFordIterate(RGP_GraphPlayerData_t* data)
         {
             int32_t dist = bellmanData->shortestDist[startIt] + arc->valueA;
 
-            if(dist < bellmanData->shortestDist[endIt])
+            if(dist < bellmanData->shortestDist[endIt] && arc->isOpen)
             {
                 if(bellmanData->shortestPred[endIt] != RGP_GRAPH_INVALID_ID)
                 {
@@ -180,10 +180,5 @@ void RGP_GraphPlayerBellmanFordUpdate(RGP_GraphPlayerData_t* data)
 
 void RGP_GraphPlayerBellmanFordShutdown(RGP_GraphPlayerData_t* data)
 {
-    if(data->defaults.onEndCallback)
-    {
-        data->defaults.onEndCallback(data);
-    }
-
     RGP_GraphPlayerBellmanFordDestroyData(data);
 }

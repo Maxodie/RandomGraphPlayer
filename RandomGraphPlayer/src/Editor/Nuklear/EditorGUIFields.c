@@ -146,7 +146,7 @@ void RGP_EditorGUIFieldColorInput(struct nk_context* ctx, const char* title, ILD
     struct nk_style* s = &ctx->style;
 
     RGP_EditorFieldCenteredRow_t rowField;
-    RGP_EditorGUIFieldRowCenteredStart(ctx, &rowField, 2, 30, 10);
+    RGP_EditorGUIFieldRowCenteredStart(ctx, &rowField, 2, 25, 10);
     RGP_EditorGUIFieldRowCenteredPushWidget(ctx, &rowField);
 
     nk_label(ctx, title, NK_TEXT_LEFT);

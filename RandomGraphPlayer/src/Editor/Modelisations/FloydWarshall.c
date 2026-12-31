@@ -302,10 +302,5 @@ void RGP_GraphPlayerFloydWarshallUpdate(RGP_GraphPlayerData_t* data)
 
 void RGP_GraphPlayerFloydWarshallShutdown(RGP_GraphPlayerData_t* data)
 {
-    if(data->defaults.onEndCallback)
-    {
-        data->defaults.onEndCallback(data);
-    }
-
     RGP_GraphPlayerFloydWarshallDestroyData(data);
 }

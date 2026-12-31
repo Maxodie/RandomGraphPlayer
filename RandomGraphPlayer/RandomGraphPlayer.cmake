@@ -53,6 +53,9 @@ add_executable(RandomGraphPlayer
     RandomGraphPlayer/src/Editor/Modelisations/FloydWarshall.h
     RandomGraphPlayer/src/Editor/Modelisations/FloydWarshall.c
 
+    RandomGraphPlayer/src/Editor/Modelisations/Flow/FordFulkerson.h
+    RandomGraphPlayer/src/Editor/Modelisations/Flow/FordFulkerson.c
+
     RandomGraphPlayer/src/GUILayer/GUILayer.h
     RandomGraphPlayer/src/GUILayer/GUILayer.c
     RandomGraphPlayer/src/GUILayer/nuklearGlfwGL3.h

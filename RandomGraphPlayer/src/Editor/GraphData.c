@@ -84,15 +84,15 @@ void RGP_GraphResetColor(RGP_EditorScene_t* scene)
     pthread_mutex_unlock(&scene->graphMtx);
 }
 
-void RGP_GraphFindShortestPath(RGP_EditorScene_t* scene, RGP_GraphPointID_t* shortestPred, RGP_GraphPointID_t* outList, RGP_GraphPointID_t target)
+void RGP_GraphFindPathByPred(RGP_EditorScene_t* scene, RGP_GraphPointID_t* pred, RGP_GraphPointID_t* outList, RGP_GraphPointID_t target)
 {
     RGP_ASSERT(scene != NULL, "scene must not be NULL");
-    RGP_ASSERT(shortestPred != NULL, "shortestPred must not be NULL");
+    RGP_ASSERT(pred != NULL, "spred must not be NULL");
     RGP_ASSERT(outList != NULL, "outList must not be NULL");
-    RGP_ASSERT(RGP_ListGetCount(shortestPred) == scene->pointCount, "shortestPred must contains every point of the graph once");
+    RGP_ASSERT(RGP_ListGetCount(pred) == scene->pointCount, "pred must contains every point of the graph once");
     RGP_ASSERT(RGP_GraphGetPointByID(scene, target) != NULL, "target must be a valid point");
 
-    int32_t count = RGP_ListGetCount(shortestPred);
+    int32_t count = RGP_ListGetCount(pred);
     RGP_ListAddCpy(outList, &target);
 
     RGP_GraphPointID_t lastPointFound = target;
@@ -100,7 +100,7 @@ void RGP_GraphFindShortestPath(RGP_EditorScene_t* scene, RGP_GraphPointID_t* sho
     for(int32_t i = 0; i < count; ++i)
     {
         int32_t targetIt = RGP_GraphGetPointItByID(scene, lastPointFound);
-        RGP_GraphPointID_t id = shortestPred[targetIt];
+        RGP_GraphPointID_t id = pred[targetIt];
         lastPointFound = id;
 
         if(lastPointFound == RGP_GRAPH_INVALID_ID)
@@ -331,7 +331,7 @@ void RGP_GraphRemovePoint(RGP_EditorScene_t* scene, RGP_GraphPointID_t id)
     }
 }
 
-void RGP_GraphAddConnection(RGP_EditorScene_t* scene, RGP_GraphPointID_t a, RGP_GraphPointID_t b, Bool directed, Bool weighted, int32_t valueA, int32_t valueB, const ILDA_vector3f* color)
+void RGP_GraphAddConnection(RGP_EditorScene_t* scene, RGP_GraphPointID_t a, RGP_GraphPointID_t b, Bool directed, Bool weighted, int32_t valueA, int32_t valueB, int32_t valueC, const ILDA_vector3f* color)
 {
     RGP_ASSERT(scene != NULL, "scene must not be NULL");
     RGP_ASSERT(a != b, "cannot link the same point");
@@ -343,11 +343,13 @@ void RGP_GraphAddConnection(RGP_EditorScene_t* scene, RGP_GraphPointID_t a, RGP_
     arc->id = s_maxArcID++;
     arc->valueA = valueA;
     arc->valueB = valueB;
+    arc->valueC = valueC;
     arc->color = *color;
     arc->isDirected = directed;
     arc->isWeigthed = weighted;
     arc->start = a;
     arc->end = b;
+    arc->isOpen = 1;
     ++scene->arcCount;
 
     RGP_GraphPoint_t* point = RGP_GraphGetPointByID(scene, a);
@@ -462,8 +464,8 @@ void RGP_GraphGenerateBasic(RGP_EditorScene_t* scene, uint32_t pointAmount, cons
     int32_t colSize = floor(pointAmount / (float)s_lineAmount);
     for(uint32_t i = 0; i < pointAmount; ++i)
     {
-        float x = i % colSize + ILDA_randomf(-0.3f, 0.3f);
-        float y = floor(i / (float)colSize) + ILDA_randomf(-0.3f, 0.3f);
+        float x = i % colSize + ILDA_randomf(-0.2f, 0.2f);
+        float y = floor(i / (float)colSize) + ILDA_randomf(-0.2f, 0.2f);
 
         char value[RGP_GRAPH_POINT_VALUE_SIZE];
         sprintf(value, "%c", (char)i + 65);
@@ -501,7 +503,7 @@ void RGP_GraphGenerateBasic(RGP_EditorScene_t* scene, uint32_t pointAmount, cons
                     {
                         RGP_GraphPointID_t idEnd = idEnd = scene->graphPoints[posID].id;
                         RGP_GraphAddConnection(scene, scene->graphPoints[i].id, idEnd,
-                                1, 1, ILDA_randomi(0, maxValue), 0, arcColor);
+                                1, 1, ILDA_randomi(0, maxValue), 0, 0, arcColor);
                     }
                 }
             }
@@ -532,7 +534,7 @@ void RGP_GraphGenerateBasic(RGP_EditorScene_t* scene, uint32_t pointAmount, cons
             {
                 RGP_LOG_TRACE("successfully generated graph connection with id : %d, value %s", point->id, point->value);
                 RGP_GraphAddConnection(scene, point->id, id,
-                        1, 1, ILDA_randomi(0, maxValue), 0, arcColor);
+                        1, 1, ILDA_randomi(0, maxValue), 0, 0, arcColor);
                 isConnected = 1;
                 break;
             }
@@ -559,8 +561,8 @@ void RGP_GraphGenerateFlow(RGP_EditorScene_t* scene, uint32_t pointAmount, const
     //Init default points
     int32_t colSize = floor(pointAmount / (float)s_lineAmount);
     float y = floor(s_lineAmount / 2.f) + ILDA_randomf(-0.3f, 0.3f);
-    float xSource = -1 + ILDA_randomf(-0.3f, 0.3f);
-    float xSink = colSize + ILDA_randomf(-0.3f, 0.3f);
+    float xSource = -1 + ILDA_randomf(-0.2f, 0.2f);
+    float xSink = colSize + ILDA_randomf(-0.2f, 0.2f);
     ILDA_vector3f positionSource = { .x = xSource, .y = -y, .z = 0.0f};
 
     RGP_GraphPointID_t start = RGP_GraphAddPoint(scene, &positionSource, pointColor, "Start");
@@ -577,13 +579,14 @@ void RGP_GraphGenerateFlow(RGP_EditorScene_t* scene, uint32_t pointAmount, const
 
     for(int32_t i = 0; i < s_lineAmount; ++i)
     {
-         RGP_GraphAddConnection(scene, start, scene->graphPoints[1 + i * colSize].id, 1, 1, 0, 0, arcColor);
-         RGP_GraphAddConnection(scene, scene->graphPoints[i * colSize + colSize].id, end, 1, 1, 0, 0, arcColor);
+         RGP_GraphAddConnection(scene, start, scene->graphPoints[1 + i * colSize].id, 1, 1, 0, 0, 0, arcColor);
+         RGP_GraphAddConnection(scene, scene->graphPoints[i * colSize + colSize].id, end, 1, 1, 0, 0, 0, arcColor);
     }
 
     for(int32_t i = 0; i < scene->arcCount; ++i)
     {
-        scene->arcs[i].valueB = ILDA_randomi(0, maxValue);
+        scene->arcs[i].valueB = ILDA_randomi(1, maxValue);
+        scene->arcs[i].valueC = ILDA_randomi(0, maxValue);
     }
 }
 

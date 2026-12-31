@@ -70,6 +70,11 @@ void RGP_GraphPlayerMarkAsFinished(RGP_GraphPlayerData_t* data)
 {
     RGP_ASSERT(data != NULL, "data must not be NULL");
     data->defaults.isPlayerMarkedAsGarbage = 1;
+
+    if(data->defaults.onEndCallback)
+    {
+        data->defaults.onEndCallback(data);
+    }
 }
 
 void RGP_GraphPlayerInit(RGP_GraphPlayerData_t* data, RGP_GraphPlayerInfo_t* info, void* userData)
@@ -87,6 +92,7 @@ void RGP_GraphPlayerInit(RGP_GraphPlayerData_t* data, RGP_GraphPlayerInfo_t* inf
     data->currentItPointColor = *info->currentItPointColor;
     data->defaults = (RGP_GraphPlayerDefaults_t){ .updateDelay = info->updateDelay, .isPlayerMarkedAsGarbage = 0, .onEndCallback = info->onEndCallback };
     data->userData = userData;
+    data->externData = info->externData;
     strcpy(data->name, info->name);
     strcpy(data->additionalInfo, "");
 }

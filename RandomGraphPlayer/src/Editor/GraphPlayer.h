@@ -1,7 +1,7 @@
 #pragma once
 #include "Editor/GraphData.h"
 
-typedef void (*RGP_GraphPlayerOnEnd)(void* data);
+typedef void (*RGP_GraphPlayerOnEnd)(RGP_GraphPlayerData_t* data);
 #define RGP_GRAPH_PLAYER_INFO_LEN 32
 #define RGP_GRAPH_PLAYER_DELAYED_ITERATION_START\
     data->defaults.timer += RGP_GraphGetAppDeltaTime(data->ctx);\
@@ -36,6 +36,7 @@ struct RGP_GraphPlayerData_s
 
     RGP_GraphPlayerDefaults_t defaults;
     void* userData;
+    void* externData;
 };
 
 typedef struct RGP_GraphPlayerInfo_s
@@ -48,6 +49,7 @@ typedef struct RGP_GraphPlayerInfo_s
     RGP_GraphPlayerOnEnd onEndCallback;
     char name[RGP_GRAPH_PLAYER_INFO_LEN];
     float updateDelay;
+    void* externData;
 } RGP_GraphPlayerInfo_t;
 
 RGP_GraphPlayerData_t* RGP_GraphPlayerCreate(RGP_EditorScene_t* ctx);

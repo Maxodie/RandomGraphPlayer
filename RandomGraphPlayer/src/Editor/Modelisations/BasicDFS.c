@@ -96,12 +96,12 @@ static void RGP_GraphPlayerDfsIterate(RGP_GraphPlayerData_t* data)
         RGP_ListRemoveLast(dfsData->stack);
         RGP_GraphArc_t* arc = RGP_GraphGetArcByID(data->ctx, itEnd);
 
-        currentIt = RGP_GraphPlayerCurrentIt(data, arc->end);
-
-        if(RGP_GraphPointIsMarked(marks, currentIt))
+        if(RGP_GraphPointIsMarked(marks, arc->end) || !arc->isOpen)
         {
             return;
         }
+
+        currentIt = RGP_GraphPlayerCurrentIt(data, arc->end);
 
         dfsData->weight += arc->valueA;
         RGP_GraphPlayerOverstateArc(data, arc->id);
@@ -126,10 +126,5 @@ void RGP_GraphPlayerDfsUpdate(RGP_GraphPlayerData_t* data)
 
 void RGP_GraphPlayerDfsShutdown(RGP_GraphPlayerData_t* data)
 {
-    if(data->defaults.onEndCallback)
-    {
-        data->defaults.onEndCallback(data);
-    }
-
     RGP_GraphPlayerDfsDestroyData(data);
 }

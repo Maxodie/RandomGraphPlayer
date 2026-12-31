@@ -11,6 +11,7 @@
 #include "Editor/Modelisations/BellmanFord.h"
 #include "Editor/Modelisations/Dijkstra.h"
 #include "Editor/Modelisations/FloydWarshall.h"
+#include "Editor/Modelisations/Flow/FordFulkerson.h"
 
 RGP_EditorFieldAnimPanel_t playerInfoAnimMenu;
 
@@ -136,6 +137,11 @@ void RGP_EditorUpdateGUI(RGP_EditorScene_t* scene)
             RGP_EditorGUIFieldColorInput(ctx, "Arc Color :", &scene->markedArcColor, defaultWidth);
             RGP_EditorGUIFieldColorInput(ctx, "Point Color :", &scene->currentPointItColor, defaultWidth);
 
+            if(scene->graphType == RGP_GRAPH_TYPE_FLOW)
+            {
+                RGP_EditorGUIFieldColorInput(ctx, "Fill Color :", &scene->fillArcColor, defaultWidth);
+            }
+
             const static float slowestUpdateDelay = 2.0f;
             float speed = slowestUpdateDelay - scene->playerUpdateDelay;
             RGP_EditorGUIFieldSliderF(ctx, "Speed : ", 110, 0.1f, &speed, 2.0f, 0.1f);
@@ -160,55 +166,82 @@ void RGP_EditorUpdateGUI(RGP_EditorScene_t* scene)
             nk_spacer(ctx);
             RGP_EditorGUIFieldRowEnd(ctx);
 
-            RGP_EditorGUIFieldRowCenteredStart(ctx, &rowField, 2, 30, 10);
-            RGP_EditorGUIFieldRowCenteredPushWidget(ctx, &rowField);
-            if (nk_button_label(ctx, "DFS"))
+            switch (scene->graphType)
             {
-                RGP_GraphPlayerInfo_t info;
-                RGP_EditorGUIInitPlayerInfo(scene, &info, "DFS");
-                RGP_GraphPlayerStartDfs(scene, &info);
-            }
+                case RGP_GRAPH_TYPE_BASIC:
+                {
+                    RGP_EditorGUIFieldRowCenteredStart(ctx, &rowField, 2, 30, 10);
+                    RGP_EditorGUIFieldRowCenteredPushWidget(ctx, &rowField);
+                    if (nk_button_label(ctx, RGP_GRAPH_PLAYER_DFS_NAME))
+                    {
+                        RGP_GraphPlayerInfo_t info;
+                        RGP_EditorGUIInitPlayerInfo(scene, &info, RGP_GRAPH_PLAYER_DFS_NAME);
+                        RGP_GraphPlayerStartDfs(scene, &info);
+                    }
 
-            RGP_EditorGUIFieldRowCenteredPushWidget(ctx, &rowField);
-            if (nk_button_label(ctx, "BFS"))
-            {
-                RGP_GraphPlayerInfo_t info;
-                RGP_EditorGUIInitPlayerInfo(scene, &info, "BFS");
-                RGP_GraphPlayerStartBfs(scene, &info);
-            }
+                    RGP_EditorGUIFieldRowCenteredPushWidget(ctx, &rowField);
+                    if (nk_button_label(ctx, RGP_GRAPH_PLAYER_BFS_NAME))
+                    {
+                        RGP_GraphPlayerInfo_t info;
+                        RGP_EditorGUIInitPlayerInfo(scene, &info, RGP_GRAPH_PLAYER_BFS_NAME);
+                        RGP_GraphPlayerStartBfs(scene, &info);
+                    }
 
-            RGP_EditorGUIFieldRowCenteredPushWidget(ctx, &rowField);
-            if (nk_button_label(ctx, "Bellman-Ford"))
-            {
-                RGP_GraphPlayerInfo_t info;
-                RGP_EditorGUIInitPlayerInfo(scene, &info, "BF");
-                RGP_GraphPlayerStartBellmanFord(scene, &info);
-            }
+                    RGP_EditorGUIFieldRowCenteredPushWidget(ctx, &rowField);
+                    if (nk_button_label(ctx, "Bellman-Ford"))
+                    {
+                        RGP_GraphPlayerInfo_t info;
+                        RGP_EditorGUIInitPlayerInfo(scene, &info, RGP_GRAPH_PLAYER_BELLMANFORD_NAME);
+                        RGP_GraphPlayerStartBellmanFord(scene, &info);
+                    }
 
-            RGP_EditorGUIFieldRowCenteredPushWidget(ctx, &rowField);
-            if (nk_button_label(ctx, "Dijkstra"))
-            {
-                RGP_GraphPlayerInfo_t info;
-                RGP_EditorGUIInitPlayerInfo(scene, &info, "Dijk");
-                RGP_GraphPlayerStartDijkstra(scene, &info);
-            }
-            RGP_EditorGUIFieldRowEnd(ctx);
+                    RGP_EditorGUIFieldRowCenteredPushWidget(ctx, &rowField);
+                    if (nk_button_label(ctx, "Dijkstra"))
+                    {
+                        RGP_GraphPlayerInfo_t info;
+                        RGP_EditorGUIInitPlayerInfo(scene, &info, RGP_GRAPH_PLAYER_DIJKSTRA_NAME);
+                        RGP_GraphPlayerStartDijkstra(scene, &info);
+                    }
+                    RGP_EditorGUIFieldRowEnd(ctx);
 
-            RGP_EditorGUIFieldRowCenteredStart(ctx, &rowField, 1, 30, 36);
-            RGP_EditorGUIFieldRowCenteredPushWidget(ctx, &rowField);
-            if (nk_button_label(ctx, "Floyd-Warshall"))
-            {
-                RGP_GraphPlayerInfo_t info;
-                RGP_EditorGUIInitPlayerInfo(scene, &info, "FW");
-                RGP_GraphPlayerStartFloydWarshall(scene, &info);
+                    RGP_EditorGUIFieldRowCenteredStart(ctx, &rowField, 1, 30, 36);
+                    RGP_EditorGUIFieldRowCenteredPushWidget(ctx, &rowField);
+                    if (nk_button_label(ctx, "Floyd-Warshall"))
+                    {
+                        RGP_GraphPlayerInfo_t info;
+                        RGP_EditorGUIInitPlayerInfo(scene, &info, RGP_GRAPH_PLAYER_FLOYWARSHALL_NAME);
+                        RGP_GraphPlayerStartFloydWarshall(scene, &info);
+                    }
+
+                    RGP_EditorGUIFieldRowEnd(ctx);
+                    break;
+                }
+                case RGP_GRAPH_TYPE_FLOW:
+                {
+                    RGP_EditorGUIFieldRowCenteredStart(ctx, &rowField, 1, 30, 36);
+                    RGP_EditorGUIFieldRowCenteredPushWidget(ctx, &rowField);
+
+                    if (nk_button_label(ctx, "Flord-Fulkerson"))
+                    {
+                        RGP_GraphPlayerInfo_t info;
+                        RGP_EditorGUIInitPlayerInfo(scene, &info, RGP_GRAPH_PLAYER_FORDFULKERSON_NAME);
+                        RGP_GraphPlayerStartFordFulkerson(scene, &info);
+                    }
+
+                    RGP_EditorGUIFieldRowEnd(ctx);
+                    break;
+                }
+                default:
+                {
+                    break;
+                }
+
             }
 
             if(scene->graphPoints == NULL)
             {
                 nk_widget_disable_end(ctx);
             }
-
-            RGP_EditorGUIFieldRowEnd(ctx);
 
             nk_group_end(ctx);
         }

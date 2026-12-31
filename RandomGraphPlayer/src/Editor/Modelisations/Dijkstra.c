@@ -160,7 +160,7 @@ static void RGP_GraphPlayerDijkstraIterate(RGP_GraphPlayerData_t* data)
         {
             int32_t endIt = RGP_GraphGetPointItByID(data->ctx, end->id);
             int32_t dist = dijkstraData->shortestDist[pivotIt] + arc->valueA;
-            if(dist < dijkstraData->shortestDist[endIt])
+            if(dist < dijkstraData->shortestDist[endIt] && arc->isOpen)
             {
                 if(dijkstraData->shortestPred[endIt] != RGP_GRAPH_INVALID_ID)
                 {
@@ -198,10 +198,5 @@ void RGP_GraphPlayerDijkstraUpdate(RGP_GraphPlayerData_t* data)
 
 void RGP_GraphPlayerDijkstraShutdown(RGP_GraphPlayerData_t* data)
 {
-    if(data->defaults.onEndCallback)
-    {
-        data->defaults.onEndCallback(data);
-    }
-
     RGP_GraphPlayerDijkstraDestroyData(data);
 }
