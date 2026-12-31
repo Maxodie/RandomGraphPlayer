@@ -1,8 +1,8 @@
 # Random Graphs Player
 
 ## Show
-<!--<img src="./doc/show.png" width="714">-->
-<video src="https://github.com/user-attachments/assets/5e42162d-e68d-4183-892e-78d7775ce9c3" width="714" controls></video>
+<img src="./doc/show.png" width="714">
+<video src="https://github.com/user-attachments/assets/a981c840-18fa-4c3b-a6f7-eee62e28dfc9" width="714" controls></video>
 
 ## Dependencies
 The project contains git submodules, the CMakeLists.txt should update them but if it does not just do
